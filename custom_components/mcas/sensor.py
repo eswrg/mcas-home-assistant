@@ -523,16 +523,26 @@ class MCASOutstandingBalanceSensor(MCASSensorBase):
 
 
 class MCASDinnerBalanceSensor(MCASSensorBase):
+    """Dinner money balance; negative when money is owed.
+
+    The dashboard's dinner money box is used when it can be read. The payments
+    figure is the fallback, but not when it is 0: schools that keep dinner money
+    elsewhere answer 0 there whatever the real balance is.
+    """
+
     _attr_name = "Dinner balance"
     _attr_icon = "mdi:food"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_native_unit_of_measurement = "GBP"
+    _unrecorded_attributes = frozenset({"dashboard_text"})
 
     def __init__(self, coordinator, entry, child_key, profile):
         super().__init__(coordinator, entry, child_key, profile, "dinner_balance")
 
-    @property
-    def native_value(self):
+    def _dinner(self) -> dict[str, Any]:
+        return _child_payload(self.coordinator.data, self.child_key, "dinner")
+
+    def _payments_balance(self) -> float | None:
         payments = _payment_data(self.coordinator.data, self.child_key)
         values = [
             amount
@@ -540,7 +550,24 @@ class MCASDinnerBalanceSensor(MCASSensorBase):
             if isinstance(item, dict)
             and (amount := _money(item.get("dinner_balance"))) is not None
         ]
-        return round(sum(values), 2) if values else None
+        return round(sum(values), 2) or None if values else None
+
+    @property
+    def native_value(self):
+        balance = self._dinner().get("balance")
+        return balance if balance is not None else self._payments_balance()
+
+    @property
+    def extra_state_attributes(self):
+        dinner = self._dinner()
+        if dinner.get("balance") is not None:
+            source = "dashboard"
+        else:
+            source = "payments" if self._payments_balance() is not None else None
+        attrs = {"source": source, "dashboard_status": dinner.get("status")}
+        if dinner.get("text"):
+            attrs["dashboard_text"] = dinner["text"]
+        return attrs
 
 
 class MCASClubBalanceSensor(MCASSensorBase):

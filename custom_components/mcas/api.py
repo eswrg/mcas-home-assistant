@@ -26,6 +26,7 @@ from .const import (
     ATTENDANCE_PATH,
     BEHAVIOUR_CHRONOLOGICAL_PATH,
     BEHAVIOUR_PATH,
+    DINNER_WIDGET_PATH,
     DISCOVERY_BASE,
     HOMEWORK_ASSIGNMENTS_PATH,
     HOMEWORK_BEHAVIOUR_PATH,
@@ -437,6 +438,38 @@ class MCASClient:
                 if status == 200 and payload:
                     break
         return attempts
+
+    async def async_get_dinner_widget(self, student_id: str) -> tuple[int, str]:
+        """Return (HTTP status, body) of the dashboard's dinner money box.
+
+        The body is text because the box can be an HTML fragment, a JSON string
+        holding one, or JSON. The second host is only asked if the first fails.
+        """
+        if self._token is None:
+            await self.authenticate()
+        path = DINNER_WIDGET_PATH.format(student_id=student_id)
+        status, body = 0, ""
+        for base in (API_BASE, DISCOVERY_BASE):
+            for attempt in range(2):
+                assert self._token is not None
+                headers = {
+                    "Authorization": f"Bearer {self._token.access_token}",
+                    "SchoolID": self.school_id,
+                    "ContactID": self.contact_id,
+                    "ProxyType": "mcas",
+                    "User-Agent": USER_AGENT,
+                }
+                async with self._session.get(f"{base}{path}", headers=headers) as response:
+                    status = response.status
+                    body = await response.text() if status == 200 else ""
+                # A 401 from the first host means the token has expired.
+                if status == 401 and base == API_BASE and attempt == 0:
+                    await self.authenticate()
+                    continue
+                break
+            if status == 200 and body.strip():
+                break
+        return status, body
 
     async def async_get_behaviour(self, student_id: str, year_id: str) -> dict[str, Any]:
         return await self._get(BEHAVIOUR_PATH.format(student_id=student_id, year_id=year_id))

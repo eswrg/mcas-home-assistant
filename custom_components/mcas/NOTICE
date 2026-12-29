@@ -31,3 +31,8 @@ December 2026:
   new items;
 - removed the self-update entity from the loaded platforms;
 - renamed the integration and removed the ARCADIA logo files.
+
+Further modifications in the eswrg fork, December 2026:
+- dinner balance read from the MCAS dashboard's dinner money box (dinner.py,
+  api.py, coordinator.py, sensor.py, const.py). The address of that box was
+  learned from robbrad/ha-mychildatschool-mcas; no code was copied from it.

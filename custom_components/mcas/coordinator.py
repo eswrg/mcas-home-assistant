@@ -33,6 +33,7 @@ from .const import (
     MESSAGE_STORAGE_VERSION,
 )
 from .attachments import AttachmentCache, downloads_for
+from .dinner import read_dinner_widget
 from .messages import new_items, normalise_announcements, normalise_messages
 
 _LOGGER = logging.getLogger(__name__)
@@ -698,6 +699,14 @@ class MCASDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
                 payment_attempts = await client.async_get_payment_candidates(student_id)
                 payments = _normalise_payments(payment_attempts, student_id)
+                try:
+                    dinner = read_dinner_widget(
+                        *await client.async_get_dinner_widget(student_id)
+                    )
+                except MCASAuthError:
+                    raise
+                except Exception as err:  # keep the rest of the integration working
+                    dinner = {"balance": None, "status": type(err).__name__}
                 payment_attempt_summary = [
                     f"{label}:{status}:{_payload_shape(payload)}"
                     for label, status, payload in payment_attempts
@@ -729,6 +738,7 @@ class MCASDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "homework": homework,
                     "features": {"homework": bool(homework_supported)},
                     "payments": payments,
+                    "dinner": dinner,
                     "behaviour": behaviour,
                     "behaviour_chronological": behaviour_chronological,
                 }

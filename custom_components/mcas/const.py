@@ -14,7 +14,7 @@ DOMAIN = "mcas"
 # with upstream releases and remove the messages feature. Update through HACS.
 PLATFORMS = ["sensor", "binary_sensor", "calendar"]
 
-INTEGRATION_VERSION = "2.3.4.1"
+INTEGRATION_VERSION = "2.3.4.2"
 GITHUB_REPOSITORY = "lowfoon/mcas-home-assistant"
 GITHUB_RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases/latest"
 GITHUB_RELEASE_URL = f"https://github.com/{GITHUB_REPOSITORY}/releases"
@@ -35,6 +35,9 @@ PAYMENTS_OUTSTANDING_PATH = "/api/v1/mcas/payments/FindOutstandingPayments"
 PAYMENTS_BALANCES_PATH = "/api/v1/mcas/payments/FindOutstandingBalances"
 PAYMENTS_INSTALLMENTS_PATH = "/api/v1/mcas/payments/findProductsAndPaymentInstalments"
 PAYMENTS_STUDENT_BALANCES_PATH = "/api/v1/mcas/payments/getBalancesForStudents"
+# Dinner money box on the MCAS dashboard. Some schools' real balance is only here:
+# the payments endpoints above answer 0 for them.
+DINNER_WIDGET_PATH = "/api/v1/mcas/dashboard/GetDinnerBalanceWidgetData/{student_id}"
 SCHOOL_CONFIG_PATH = "/api/v1/school/config"
 SCHOOL_CONFIG_KEYS = (
     "MCASHomeworkModuleHomeworkModeIsExtended",
@@ -80,4 +83,4 @@ DEFAULT_TIMETABLE_HISTORY_WEEKS = 0
 DEFAULT_TIMETABLE_FUTURE_WEEKS = 1
 
 DEFAULT_UPDATE_INTERVAL = timedelta(minutes=30)
-USER_AGENT = "HomeAssistant-MCAS/2.3.4.1"
+USER_AGENT = "HomeAssistant-MCAS/2.3.4.2"

@@ -102,6 +102,10 @@ Copyright © 2026 Jeremy Powell. The integration code is licensed under **GPL-3.
 Modified and redistributed versions must follow the GPL requirements, including preserving applicable copyright/licence notices and identifying modifications where required. The ARCADIA name and logo are project branding; the software licence does not grant rights to present an unofficial fork as the official ARCADIA project.
 
 
+## Dinner balance
+
+The balance is read from the dinner money box on the MCAS dashboard, because some schools' payments data answers £0.00 whatever the real balance is. Money owed shows as a negative figure. If the box can't be read, the payments figure is used unless it is 0, in which case the sensor is Unknown. The sensor's `source` and `dashboard_status` attributes say where the figure came from.
+
 ## Payments (read-only)
 
 For schools that enable MCAS Online Payments, ARCADIA exposes read-only Home Assistant sensors for outstanding payment items, outstanding balance and the next instalment due. Payment checkout, card changes and other write actions are deliberately not implemented.
